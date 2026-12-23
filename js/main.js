@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Constante WhatsApp Oficial Solaris
     const OFFICIAL_WHATSAPP = '5521972835709';
+    // Chave pública do Web3Forms ligada a contato@solarises.com.br. Vazia = só WhatsApp.
+    const EMAIL_FORM_KEY = '';
 
     // 1. Mobile Menu Toggle
     const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -110,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Formulário de orçamento (WhatsApp)
+    // 4. Formulário de orçamento (WhatsApp e e-mail)
     const leadForm = document.getElementById('leadForm');
     const formFeedback = document.getElementById('formFeedback');
 
@@ -130,6 +132,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 `Nome: ${name}\nE-mail: ${email}\nTelefone: ${phone}\n` +
                 `Cidade/Bairro: ${city}\nConta atual: ${bill}\nTipo de imóvel: ${type}`;
             const url = `https://wa.me/${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+            // Cópia por e-mail, sem atrasar a abertura do WhatsApp
+            if (EMAIL_FORM_KEY) {
+                fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        access_key: EMAIL_FORM_KEY,
+                        subject: 'Nova Solicitação de Orçamento - Site Solaris',
+                        from_name: 'Site Solaris',
+                        replyto: email,
+                        Nome: name, 'E-mail': email, Telefone: phone,
+                        'Cidade/Bairro': city, 'Conta atual': bill, 'Tipo de imóvel': type
+                    })
+                }).catch((error) => console.error('Falha no envio por e-mail:', error));
+            }
+
             if (!window.open(url, '_blank')) window.location.href = url;
 
             if (formFeedback) {
